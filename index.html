@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Văn phòng Điều hành - Giám đốc Ân</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .flow-line {
+      background-image: linear-gradient(to bottom, #94a3b8 50%, transparent 50%);
+      background-size: 2px 8px;
+      background-repeat: repeat-y;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
+          <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight truncate">Văn phòng Điều hành Riêng</h1>
+          <p class="text-xs text-slate-400 truncate">Giám đốc điều hành: Ân | Thư ký điều phối: Minh Thư</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-open-directive-modal" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Ban hành chỉ đạo</span>
+        </button>
+        <button id="btn-export-data" title="Xuất dữ liệu sang thiết bị khác (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Xuất dữ liệu</span>
+        </button>
+        <button id="btn-import-data" title="Nhập dữ liệu từ thiết bị khác (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition cursor-pointer">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Nhập dữ liệu</span>
+        </button>
+        <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btn-reset-demo" title="Khôi phục dữ liệu mẫu" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-slate-900/95 border-t border-slate-800">
+      <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto custom-scrollbar" aria-label="Điều hướng chính">
+        <button data-tab="office" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>Sơ đồ Văn phòng</span>
+        </button>
+        <button data-tab="secretary" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          <span>Bàn Thư ký riêng</span>
+          <span id="badge-secretary" class="ml-1 px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-amber-500/20 text-amber-300">0</span>
+        </button>
+        <button data-tab="tasks" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="check-square" class="w-4 h-4"></i>
+          <span>Nhiệm vụ Bộ phận</span>
+          <span id="badge-tasks" class="ml-1 px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-blue-500/20 text-blue-300">0</span>
+        </button>
+        <button data-tab="reports" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Báo cáo & Phê duyệt</span>
+          <span id="badge-approvals" class="ml-1 px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-500/20 text-emerald-300">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- KPI Summary Bar -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpi-bar">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+          <span>Tổng chỉ đạo / Nhiệm vụ</span>
+          <i data-lucide="layers" class="w-4 h-4 text-slate-400"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-total" class="text-2xl font-bold text-slate-900">0</span>
+          <span class="text-xs text-slate-500">đầu việc</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+          <span>Chờ Thư ký xử lý</span>
+          <i data-lucide="inbox" class="w-4 h-4 text-amber-500"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-secretary" class="text-2xl font-bold text-amber-600">0</span>
+          <span class="text-xs text-slate-500">phân bổ / tổng hợp</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+          <span>Bộ phận đang thực hiện</span>
+          <i data-lucide="activity" class="w-4 h-4 text-blue-600"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-inprogress" class="text-2xl font-bold text-blue-600">0</span>
+          <span class="text-xs text-slate-500">đang chạy</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+          <span>Chờ Giám đốc duyệt</span>
+          <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-600"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-approval" class="text-2xl font-bold text-emerald-600">0</span>
+          <span class="text-xs text-slate-500">báo cáo trình ký</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: SƠ ĐỒ VĂN PHÒNG -->
+    <section id="view-office" class="tab-view space-y-6">
+      <!-- Quick Directive Input -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Phòng Giám đốc Điều hành (Ân) — Ban hành Chỉ đạo Nhanh</h2>
+            <p class="text-xs text-slate-500">Mọi chỉ đạo được chuyển thẳng đến Thư ký riêng Minh Thư để phân bổ và tổng hợp báo cáo.</p>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-medium self-start sm:self-auto">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-blue-600"></i>
+            Luồng điều hành: Giám đốc &rarr; Thư ký &rarr; Bộ phận
+          </span>
+        </div>
+
+        <form id="quick-directive-form" class="flex flex-col md:flex-row gap-2.5">
+          <input
+            type="text"
+            id="quick-directive-input"
+            required
+            placeholder="Nhập chỉ đạo của Ân (VD: Kiểm tra tồn kho vật tư quý 4 và lập dự toán chi phí nhập hàng mới)..."
+            class="flex-1 px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+          />
+          <select id="quick-directive-priority" class="px-3 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <option value="Cao">Ưu tiên: Cao</option>
+            <option value="Khẩn cấp">Ưu tiên: Khẩn cấp</option>
+            <option value="Bình thường">Ưu tiên: Bình thường</option>
+          </select>
+          <button type="submit" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
+            <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+            <span>Giao Thư ký xử lý</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Visual Org / Office Floorplan -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-sm sm:text-base font-semibold text-slate-900">Sơ đồ Mặt bằng & Tổ chức Văn phòng</h2>
+          <span class="text-xs text-slate-500">Chọn từng phòng để xem chi tiết nhiệm vụ và nhân sự</span>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <!-- Level 1: Giám đốc Ân -->
+          <div class="w-full max-w-md rounded-xl border-2 border-slate-900 bg-slate-900 text-white p-4 shadow-md cursor-pointer hover:bg-slate-800 transition" data-select-room="director">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-sm shrink-0">ÂN</div>
+                <div>
+                  <div class="text-xs uppercase tracking-wider text-blue-300 font-semibold">Cấp Chỉ đạo Chung</div>
+                  <div class="text-base font-semibold">Phòng Giám đốc Điều hành</div>
+                  <div class="text-xs text-slate-300 mt-0.5">Phụ trách: Ân — Ra quyết định & Phê duyệt báo cáo</div>
+                </div>
+              </div>
+              <span id="room-director-badge" class="px-2 py-0.5 text-xs font-medium rounded bg-emerald-500/20 text-emerald-300 shrink-0">0 chờ duyệt</span>
+            </div>
+          </div>
+
+          <!-- Connector 1 -->
+          <div class="h-8 w-0.5 flow-line"></div>
+
+          <!-- Level 2: Thư ký riêng -->
+          <div class="w-full max-w-lg rounded-xl border-2 border-blue-600 bg-blue-50/70 p-4 shadow-sm cursor-pointer hover:bg-blue-50 transition" data-select-room="secretary">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="user-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="text-xs uppercase tracking-wider text-blue-700 font-semibold">Đầu mối Tham mưu & Điều phối</div>
+                  <div class="text-base font-semibold text-slate-900">Văn phòng Thư ký riêng — Minh Thư</div>
+                  <div class="text-xs text-slate-600 mt-0.5">Tiếp nhận chỉ đạo của Ân, phân bổ xuống bộ phận và tổng hợp báo cáo</div>
+                </div>
+              </div>
+              <span id="room-secretary-badge" class="px-2 py-0.5 text-xs font-semibold rounded bg-amber-100 text-amber-800 shrink-0">0 chờ xử lý</span>
+            </div>
+          </div>
+
+          <!-- Connector 2 -->
+          <div class="h-8 w-0.5 flow-line"></div>
+          <div class="hidden lg:block w-3/4 h-0.5 bg-slate-300"></div>
+
+          <!-- Level 3: 4 Bộ phận chuyên môn -->
+          <div id="office-departments-grid" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 lg:mt-0 lg:pt-4">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity Log -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold text-slate-900">Nhật ký Điều hành Gần nhất</h3>
+          <span class="text-xs text-slate-500">Cập nhật theo thời gian thực</span>
+        </div>
+        <div id="activity-log-list" class="divide-y divide-slate-100 max-h-60 overflow-y-auto custom-scrollbar text-xs sm:text-sm">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BÀN THƯ KÝ RIÊNG -->
+    <section id="view-secretary" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Cột 1: Chỉ đạo mới từ Giám đốc Ân cần phân bổ -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold text-slate-900">1. Chỉ đạo mới từ Giám đốc Ân</h2>
+              <p class="text-xs text-slate-500">Thư ký kiểm tra, chọn bộ phận phụ trách và phân bổ đầu việc</p>
+            </div>
+            <span id="sec-pending-count" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">0</span>
+          </div>
+          <div id="sec-pending-list" class="mt-4 space-y-3 flex-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Cột 2: Việc bộ phận đã xong -> Thư ký tổng hợp trình Giám đốc -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold text-slate-900">2. Kết quả Bộ phận gửi về</h2>
+              <p class="text-xs text-slate-500">Thư ký rà soát kết quả và lập báo cáo tổng hợp trình Ân</p>
+            </div>
+            <button id="btn-compile-all-report" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              Tổng hợp trình Giám đốc
+            </button>
+          </div>
+          <div id="sec-review-list" class="mt-4 space-y-3 flex-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NHIỆM VỤ BỘ PHẬN -->
+    <section id="view-tasks" class="tab-view hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-dept" class="px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white">
+            <option value="all">Tất cả bộ phận</option>
+          </select>
+          <select id="filter-status" class="px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="pending_secretary">Chờ Thư ký phân bổ</option>
+            <option value="in_progress">Bộ phận đang xử lý</option>
+            <option value="pending_compile">Chờ Thư ký tổng hợp</option>
+            <option value="pending_director">Trình Giám đốc duyệt</option>
+            <option value="completed">Đã hoàn thành</option>
+          </select>
+        </div>
+        <div class="relative w-full md:w-64">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="filter-search" type="text" placeholder="Tìm nhiệm vụ..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                <th class="py-3 px-4">Mã / Nhiệm vụ</th>
+                <th class="py-3 px-4">Bộ phận phụ trách</th>
+                <th class="py-3 px-4">Ưu tiên / Hạn chót</th>
+                <th class="py-3 px-4">Trạng thái</th>
+                <th class="py-3 px-4 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="tasks-table-body" class="divide-y divide-slate-100">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BÁO CÁO & PHÊ DUYỆT -->
+    <section id="view-reports" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <h3 class="text-sm font-semibold text-slate-900 mb-3">Khối lượng Nhiệm vụ theo Bộ phận</h3>
+          <div class="relative h-72">
+            <canvas id="chart-dept"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <h3 class="text-sm font-semibold text-slate-900 mb-3">Cơ cấu Trạng thái Toàn Văn phòng</h3>
+          <div class="relative h-72">
+            <canvas id="chart-status"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Báo cáo trình Giám đốc duyệt -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-sm sm:text-base font-semibold text-slate-900">Báo cáo Tổng hợp Trình Giám đốc Ân</h3>
+            <p class="text-xs text-slate-500">Do Thư ký riêng Minh Thư tổng hợp từ các bộ phận</p>
+          </div>
+        </div>
+        <div id="director-reports-list" class="mt-4 space-y-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Ban hành chỉ đạo chi tiết -->
+  <div id="directive-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-semibold">Ban hành Chỉ đạo Mới (Giám đốc Ân)</h3>
+        <button id="btn-close-directive-modal" class="text-slate-300 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="modal-directive-form" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nội dung chỉ đạo</label>
+          <textarea id="modal-directive-title" required rows="3" placeholder="Mô tả rõ yêu cầu công việc..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mức độ ưu tiên</label>
+            <select id="modal-directive-priority" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+              <option value="Cao">Cao</option>
+              <option value="Khẩn cấp">Khẩn cấp</option>
+              <option value="Bình thường">Bình thường</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Hạn hoàn thành</label>
+            <input id="modal-directive-deadline" type="date" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+          </div>
+        </div>
+        <div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs text-blue-800">
+          Chỉ đạo sẽ được chuyển tới <strong>Thư ký riêng (Minh Thư)</strong> để phân tích, giao đúng bộ phận và tổng hợp báo cáo lại cho Ân.
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-directive-modal" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 cursor-pointer">Hủy</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium cursor-pointer">Gửi Thư ký điều phối</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Chi tiết Phòng ban / Cập nhật Tiến độ -->
+  <div id="detail-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden max-h-[85vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <h3 id="detail-modal-title" class="text-sm font-semibold">Chi tiết</h3>
+        <button id="btn-close-detail-modal" class="text-slate-300 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detail-modal-body" class="p-5 overflow-y-auto custom-scrollbar space-y-4 text-sm">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'an_executive_office_v1';
+
+    const DEPARTMENTS = [
+      {
+        id: 'ops',
+        name: 'Điều hành nhiệm vụ & Tiến độ',
+        lead: 'Hoàng Nam',
+        staffCount: 3,
+        mission: 'Lập kế hoạch, phân rã đầu việc, theo dõi hạn chót và cảnh báo chậm trễ.',
+        icon: 'compass',
+        colorClass: 'border-indigo-200 bg-indigo-50/50',
+        iconBg: 'bg-indigo-600 text-white'
+      },
+      {
+        id: 'hr',
+        name: 'Quản lý Nhân sự',
+        lead: 'Thu Hà',
+        staffCount: 2,
+        mission: 'Điều phối nhân sự nội bộ, theo dõi hiệu suất và đánh giá hoàn thành.',
+        icon: 'users',
+        colorClass: 'border-emerald-200 bg-emerald-50/50',
+        iconBg: 'bg-emerald-600 text-white'
+      },
+      {
+        id: 'inventory',
+        name: 'Quản lý Vật chất & Kho',
+        lead: 'Quốc Bảo',
+        staffCount: 4,
+        mission: 'Kiểm soát xuất nhập tồn, theo dõi vật tư, tài sản và định mức kho.',
+        icon: 'package',
+        colorClass: 'border-amber-200 bg-amber-50/50',
+        iconBg: 'bg-amber-600 text-white'
+      },
+      {
+        id: 'finance',
+        name: 'Tài chính - Kế toán',
+        lead: 'Lan Anh',
+        staffCount: 2,
+        mission: 'Theo dõi thu chi, dự toán ngân sách, công nợ và báo cáo tài chính.',
+        icon: 'landmark',
+        colorClass: 'border-sky-200 bg-sky-50/50',
+        iconBg: 'bg-sky-600 text-white'
+      }
+    ];
+
+    function getDefaultState() {
+      return {
+        activeTab: 'office',
+        nextCode: 108,
+        directives: [
+          {
+            id: 'DIR-101',
+            title: 'Rà soát tồn kho vật tư tháng 12 và đề xuất định mức nhập hàng quý 1',
+            priority: 'Cao',
+            deadline: '2026-12-15',
+            status: 'pending_secretary',
+            suggestedDept: 'inventory',
+            createdAt: '11/12/2026 08:30'
+          },
+          {
+            id: 'DIR-102',
+            title: 'Tổng hợp đánh giá hiệu suất nhân sự nội bộ kỳ cuối năm',
+            priority: 'Bình thường',
+            deadline: '2026-12-18',
+            status: 'pending_secretary',
+            suggestedDept: 'hr',
+            createdAt: '11/12/2026 09:15'
+          }
+        ],
+        tasks: [
+          {
+            id: 'NV-103',
+            title: 'Lập bảng tiến độ chuyển đổi số quy trình giao việc nội bộ',
+            deptId: 'ops',
+            priority: 'Cao',
+            deadline: '2026-12-14',
+            status: 'in_progress',
+            progress: 65,
+            resultNote: 'Đã hoàn thành khung quy trình 4 bước, đang rà soát biểu mẫu với các trưởng bộ phận.'
+          },
+          {
+            id: 'NV-104',
+            title: 'Kiểm kê tài sản thiết bị văn phòng và đối chiếu sổ kho',
+            deptId: 'inventory',
+            priority: 'Khẩn cấp',
+            deadline: '2026-12-12',
+            status: 'pending_compile',
+            progress: 100,
+            resultNote: 'Đã kiểm kê đủ 42 danh mục thiết bị. Phát hiện 2 máy quét mã vạch cần thay pin dự phòng.'
+          },
+          {
+            id: 'NV-105',
+            title: 'Đối chiếu công nợ nhà cung cấp vật tư tháng 11',
+            deptId: 'finance',
+            priority: 'Cao',
+            deadline: '2026-12-13',
+            status: 'pending_compile',
+            progress: 100,
+            resultNote: 'Đã đối chiếu xong 100% hóa đơn; tổng công nợ phải trả đến hạn ngày 15/12 là 84.500.000 VNĐ.'
+          },
+          {
+            id: 'NV-106',
+            title: 'Cập nhật lịch trực và phân ca nhân sự kho tuần tới',
+            deptId: 'hr',
+            priority: 'Bình thường',
+            deadline: '2026-12-13',
+            status: 'completed',
+            progress: 100,
+            resultNote: 'Đã phân ca đủ 4 nhân sự kho, đảm bảo trực kiểm hàng đầu giờ sáng.'
+          }
+        ],
+        reports: [
+          {
+            id: 'BC-201',
+            title: 'Báo cáo tổng hợp công tác Nhân sự & Kho tuần 2 tháng 12',
+            compiledBy: 'Minh Thư (Thư ký riêng)',
+            createdAt: '11/12/2026 17:00',
+            status: 'pending_director',
+            items: [
+              { deptName: 'Quản lý Nhân sự', summary: 'Hoàn tất phân ca nhân sự kho tuần tới, đảm bảo 100% quân số.' }
+            ],
+            directorNote: ''
+          }
+        ],
+        logs: [
+          { time: '21:00', actor: 'Thư ký Minh Thư', action: 'Trình Báo cáo BC-201 lên Giám đốc Ân chờ phê duyệt.' },
+          { time: '16:45', actor: 'Phòng Tài chính - Kế toán', action: 'Hoàn tất NV-105 (Đối chiếu công nợ tháng 11), đã gửi Thư ký.' },
+          { time: '15:20', actor: 'Phòng Vật chất & Kho', action: 'Hoàn tất NV-104 (Kiểm kê thiết bị), đã gửi Thư ký.' },
+          { time: '09:15', actor: 'Giám đốc Ân', action: 'Ban hành chỉ đạo DIR-102 chuyển qua Thư ký Minh Thư.' }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let deptChart = null;
+    let statusChart = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.directives)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white',
+        success: 'bg-emerald-700 text-white',
+        warning: 'bg-amber-600 text-white'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-lg shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-opacity duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function addLog(actor, action) {
+      const now = new Date();
+      const time = now.toTimeString().slice(0, 5);
+      state.logs.unshift({ time, actor, action });
+      if (state.logs.length > 30) state.logs.pop();
+    }
+
+    function guessDept(text) {
+      const lower = text.toLowerCase();
+      if (lower.includes('kho') || lower.includes('vật tư') || lower.includes('tồn') || lower.includes('tài sản') || lower.includes('hàng')) return 'inventory';
+      if (lower.includes('tiền') || lower.includes('chi phí') || lower.includes('ngân sách') || lower.includes('thanh toán') || lower.includes('công nợ') || lower.includes('thu chi') || lower.includes('dự toán')) return 'finance';
+      if (lower.includes('nhân sự') || lower.includes('nhân viên') || lower.includes('tuyển') || lower.includes('lương') || lower.includes('hiệu suất') || lower.includes('ca')) return 'hr';
+      return 'ops';
+    }
+
+    function getDept(deptId) {
+      return DEPARTMENTS.find(d => d.id === deptId) || DEPARTMENTS[0];
+    }
+
+    function statusBadge(status) {
+      const map = {
+        pending_secretary: { label: 'Chờ Thư ký phân bổ', cls: 'bg-amber-100 text-amber-800' },
+        in_progress: { label: 'Bộ phận đang xử lý', cls: 'bg-blue-100 text-blue-800' },
+        pending_compile: { label: 'Chờ Thư ký tổng hợp', cls: 'bg-indigo-100 text-indigo-800' },
+        pending_director: { label: 'Trình Giám đốc duyệt', cls: 'bg-purple-100 text-purple-800' },
+        completed: { label: 'Đã hoàn thành', cls: 'bg-emerald-100 text-emerald-800' }
+      };
+      const item = map[status] || { label: status, cls: 'bg-slate-100 text-slate-700' };
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${item.cls}">${item.label}</span>`;
+    }
+
+    function priorityBadge(priority) {
+      const map = {
+        'Khẩn cấp': 'bg-rose-100 text-rose-800',
+        'Cao': 'bg-amber-100 text-amber-800',
+        'Bình thường': 'bg-slate-100 text-slate-700'
+      };
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${map[priority] || 'bg-slate-100 text-slate-700'}">${priority}</span>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      render();
+    }
+
+    function render() {
+      // Tabs UI
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
+          isActive
+            ? 'border-blue-500 text-white'
+            : 'border-transparent text-slate-400 hover:text-slate-200'
+        }`;
+      });
+
+      document.querySelectorAll('.tab-view').forEach(view => {
+        view.classList.toggle('hidden', view.id !== `view-${state.activeTab}`);
+      });
+
+      // Counts
+      const secPending = state.directives.length;
+      const secCompile = state.tasks.filter(t => t.status === 'pending_compile').length;
+      const inProgress = state.tasks.filter(t => t.status === 'in_progress').length;
+      const pendingDirector = state.reports.filter(r => r.status === 'pending_director').length;
+      const totalItems = state.directives.length + state.tasks.length;
+
+      document.getElementById('kpi-total').textContent = totalItems;
+      document.getElementById('kpi-secretary').textContent = secPending + secCompile;
+      document.getElementById('kpi-inprogress').textContent = inProgress;
+      document.getElementById('kpi-approval').textContent = pendingDirector;
+
+      document.getElementById('badge-secretary').textContent = secPending + secCompile;
+      document.getElementById('badge-tasks').textContent = state.tasks.length;
+      document.getElementById('badge-approvals').textContent = pendingDirector;
+
+      const roomDirBadge = document.getElementById('room-director-badge');
+      if (roomDirBadge) roomDirBadge.textContent = `${pendingDirector} chờ duyệt`;
+      const roomSecBadge = document.getElementById('room-secretary-badge');
+      if (roomSecBadge) roomSecBadge.textContent = `${secPending + secCompile} chờ xử lý`;
+
+      renderOfficeFloorplan();
+      renderLogs();
+      renderSecretaryDesk();
+      renderTasksTable();
+      renderReportsView();
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderOfficeFloorplan() {
+      const grid = document.getElementById('office-departments-grid');
+      if (!grid) return;
+
+      grid.innerHTML = DEPARTMENTS.map(dept => {
+        const deptTasks = state.tasks.filter(t => t.deptId === dept.id);
+        const activeCount = deptTasks.filter(t => t.status === 'in_progress').length;
+        const doneCount = deptTasks.filter(t => t.status === 'pending_compile' || t.status === 'completed').length;
+
+        return `
+          <div class="rounded-xl border ${dept.colorClass} p-4 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between" data-select-room="${dept.id}">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="w-9 h-9 rounded-lg ${dept.iconBg} flex items-center justify-center shrink-0">
+                  <i data-lucide="${dept.icon}" class="w-4 h-4"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700">
+                  ${activeCount} đang xử lý
+                </span>
+              </div>
+              <h3 class="text-sm font-semibold text-slate-900">${escapeHtml(dept.name)}</h3>
+              <p class="text-xs text-slate-600 mt-1 line-clamp-2">${escapeHtml(dept.mission)}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-600">
+              <span>Phụ trách: <strong>${escapeHtml(dept.lead)}</strong></span>
+              <span>${doneCount} xong</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLogs() {
+      const list = document.getElementById('activity-log-list');
+      if (!list) return;
+      if (state.logs.length === 0) {
+        list.innerHTML = '<div class="py-4 text-center text-slate-400">Chưa có hoạt động nào.</div>';
+        return;
+      }
+      list.innerHTML = state.logs.map(log => `
+        <div class="py-2.5 flex items-start gap-3">
+          <span class="text-xs font-mono text-slate-400 shrink-0 mt-0.5">${escapeHtml(log.time)}</span>
+          <div class="min-w-0">
+            <span class="font-semibold text-slate-800">${escapeHtml(log.actor)}:</span>
+            <span class="text-slate-600">${escapeHtml(log.action)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSecretaryDesk() {
+      const pendingCountEl = document.getElementById('sec-pending-count');
+      const pendingListEl = document.getElementById('sec-pending-list');
+      const reviewListEl = document.getElementById('sec-review-list');
+      const compileAllBtn = document.getElementById('btn-compile-all-report');
+
+      pendingCountEl.textContent = state.directives.length;
+
+      if (state.directives.length === 0) {
+        pendingListEl.innerHTML = `
+          <div class="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-lg">
+            Không có chỉ đạo mới chờ phân bổ.
+          </div>`;
+      } else {
+        pendingListEl.innerHTML = state.directives.map(dir => `
+          <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/70 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xs font-mono text-slate-500">${escapeHtml(dir.id)} &bull; ${escapeHtml(dir.createdAt)}</div>
+              ${priorityBadge(dir.priority)}
+            </div>
+            <p class="text-sm font-medium text-slate-900">${escapeHtml(dir.title)}</p>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+              <select data-dir-dept="${escapeHtml(dir.id)}" class="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+                ${DEPARTMENTS.map(d => `<option value="${d.id}" ${dir.suggestedDept === d.id ? 'selected' : ''}>Giao: ${escapeHtml(d.name)} (${escapeHtml(d.lead)})</option>`).join('')}
+              </select>
+              <button data-assign-dir="${escapeHtml(dir.id)}" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition cursor-pointer shrink-0">
+                Phân bổ việc
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const compileTasks = state.tasks.filter(t => t.status === 'pending_compile');
+      compileAllBtn.disabled = compileTasks.length === 0;
+
+      if (compileTasks.length === 0) {
+        reviewListEl.innerHTML = `
+          <div class="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-lg">
+            Chưa có kết quả bộ phận gửi về chờ tổng hợp.
+          </div>`;
+      } else {
+        reviewListEl.innerHTML = compileTasks.map(task => {
+          const dept = getDept(task.deptId);
+          return `
+            <div class="p-3.5 rounded-lg border border-indigo-200 bg-indigo-50/40 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-indigo-800">${escapeHtml(task.id)} &bull; ${escapeHtml(dept.name)}</span>
+                <span class="text-xs text-emerald-700 font-medium">Đã xong 100%</span>
+              </div>
+              <p class="text-sm font-medium text-slate-900">${escapeHtml(task.title)}</p>
+              <p class="text-xs text-slate-600 bg-white p-2 rounded border border-slate-200">
+                <strong>Kết quả bộ phận:</strong> ${escapeHtml(task.resultNote || 'Đã hoàn thành đúng yêu cầu.')}
+              </p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderTasksTable() {
+      const deptFilter = document.getElementById('filter-dept');
+      if (deptFilter.options.length <= 1) {
+        DEPARTMENTS.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d.id;
+          opt.textContent = d.name;
+          deptFilter.appendChild(opt);
+        });
+      }
+
+      const selectedDept = deptFilter.value;
+      const selectedStatus = document.getElementById('filter-status').value;
+      const query = document.getElementById('filter-search').value.trim().toLowerCase();
+
+      const combined = [
+        ...state.directives.map(d => ({
+          id: d.id,
+          title: d.title,
+          deptId: d.suggestedDept,
+          priority: d.priority,
+          deadline: d.deadline,
+          status: 'pending_secretary',
+          isDirective: true
+        })),
+        ...state.tasks.map(t => ({ ...t, isDirective: false }))
+      ].filter(item => {
+        if (selectedDept !== 'all' && item.deptId !== selectedDept) return false;
+        if (selectedStatus !== 'all' && item.status !== selectedStatus) return false;
+        if (query && !item.title.toLowerCase().includes(query) && !item.id.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('tasks-table-body');
+      if (combined.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">Không tìm thấy nhiệm vụ phù hợp.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = combined.map(item => {
+        const dept = getDept(item.deptId);
+        let actionBtn = '';
+        if (item.isDirective) {
+          actionBtn = `<button data-goto-secretary="1" class="text-xs font-medium text-amber-700 hover:underline cursor-pointer">Về Bàn Thư ký</button>`;
+        } else if (item.status === 'in_progress') {
+          actionBtn = `<button data-open-task="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium cursor-pointer">Cập nhật / Hoàn tất</button>`;
+        } else {
+          actionBtn = `<button data-open-task="${escapeHtml(item.id)}" class="text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer">Xem chi tiết</button>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3 px-4">
+              <div class="font-mono text-xs text-slate-400">${escapeHtml(item.id)}</div>
+              <div class="font-medium text-slate-900">${escapeHtml(item.title)}</div>
+            </td>
+            <td class="py-3 px-4 text-slate-700">
+              <div class="font-medium">${escapeHtml(dept.name)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(dept.lead)}</div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="mb-1">${priorityBadge(item.priority)}</div>
+              <div class="text-xs text-slate-500">Hạn: ${escapeHtml(item.deadline)}</div>
+            </td>
+            <td class="py-3 px-4">${statusBadge(item.status)}</td>
+            <td class="py-3 px-4 text-right">${actionBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderReportsView() {
+      const listEl = document.getElementById('director-reports-list');
+      if (state.reports.length === 0) {
+        listEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">Chưa có báo cáo nào được trình lên.</div>';
+      } else {
+        listEl.innerHTML = state.reports.map(rep => {
+          const isPending = rep.status === 'pending_director';
+          const statusEl = isPending
+            ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">Chờ Giám đốc Ân duyệt</span>'
+            : rep.status === 'approved'
+              ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Giám đốc đã phê duyệt</span>'
+              : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Yêu cầu bổ sung</span>';
+
+          return `
+            <div class="p-4 rounded-xl border ${isPending ? 'border-purple-200 bg-purple-50/30' : 'border-slate-200 bg-white'} space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-mono text-slate-500">${escapeHtml(rep.id)} &bull; ${escapeHtml(rep.createdAt)}</span>
+                  <h4 class="text-sm font-semibold text-slate-900">${escapeHtml(rep.title)}</h4>
+                  <p class="text-xs text-slate-500">Người trình: ${escapeHtml(rep.compiledBy)}</p>
+                </div>
+                ${statusEl}
+              </div>
+
+              <div class="bg-white rounded-lg border border-slate-200 divide-y divide-slate-100">
+                ${rep.items.map(it => `
+                  <div class="p-2.5 text-xs">
+                    <span class="font-semibold text-slate-800">${escapeHtml(it.deptName)}:</span>
+                    <span class="text-slate-600">${escapeHtml(it.summary)}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              ${rep.directorNote ? `<div class="text-xs text-slate-700 bg-slate-100 px-3 py-2 rounded"><strong>Ý kiến Giám đốc:</strong> ${escapeHtml(rep.directorNote)}</div>` : ''}
+
+              ${isPending ? `
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                  <button data-reject-report="${escapeHtml(rep.id)}" class="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-medium cursor-pointer">
+                    Trả Thư ký bổ sung
+                  </button>
+                  <button data-approve-report="${escapeHtml(rep.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium cursor-pointer">
+                    Phê duyệt báo cáo
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (state.activeTab === 'reports') {
+        renderCharts();
+      }
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      const deptLabels = DEPARTMENTS.map(d => d.name.replace('Quản lý ', '').replace('Điều hành ', ''));
+      const activeData = DEPARTMENTS.map(d => state.tasks.filter(t => t.deptId === d.id && t.status === 'in_progress').length);
+      const doneData = DEPARTMENTS.map(d => state.tasks.filter(t => t.deptId === d.id && (t.status === 'pending_compile' || t.status === 'completed')).length);
+
+      const ctxDept = document.getElementById('chart-dept');
+      if (ctxDept) {
+        if (deptChart) deptChart.destroy();
+        deptChart = new Chart(ctxDept, {
+          type: 'bar',
+          data: {
+            labels: deptLabels,
+            datasets: [
+              { label: 'Đang xử lý', data: activeData, backgroundColor: '#2563eb', borderRadius: 4 },
+              { label: 'Đã xong', data: doneData, backgroundColor: '#10b981', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+            plugins: { legend: { position: 'bottom' } }
+          }
+        });
+      }
+
+      const ctxStatus = document.getElementById('chart-status');
+      if (ctxStatus) {
+        if (statusChart) statusChart.destroy();
+        statusChart = new Chart(ctxStatus, {
+          type: 'doughnut',
+          data: {
+            labels: ['Chờ Thư ký phân bổ', 'Đang xử lý', 'Chờ tổng hợp', 'Đã hoàn thành'],
+            datasets: [{
+              data: [
+                state.directives.length,
+                state.tasks.filter(t => t.status === 'in_progress').length,
+                state.tasks.filter(t => t.status === 'pending_compile').length,
+                state.tasks.filter(t => t.status === 'completed').length
+              ],
+              backgroundColor: ['#f59e0b', '#2563eb', '#6366f1', '#10b981']
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+          }
+        });
+      }
+    }
+
+    // Actions
+    function addDirective(title, priority, deadline) {
+      const id = `DIR-${state.nextCode++}`;
+      const now = new Date();
+      const createdAt = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${now.toTimeString().slice(0, 5)}`;
+      const suggestedDept = guessDept(title);
+      state.directives.unshift({
+        id,
+        title,
+        priority,
+        deadline: deadline || '2026-12-18',
+        status: 'pending_secretary',
+        suggestedDept,
+        createdAt
+      });
+      addLog('Giám đốc Ân', `Ban hành chỉ đạo ${id}, chuyển qua Thư ký Minh Thư.`);
+      saveState();
+      render();
+      showToast(`Đã gửi chỉ đạo ${id} đến Bàn Thư ký riêng.`, 'success');
+    }
+
+    function assignDirective(dirId, deptId) {
+      const idx = state.directives.findIndex(d => d.id === dirId);
+      if (idx === -1) return;
+      const dir = state.directives[idx];
+      const dept = getDept(deptId);
+      state.directives.splice(idx, 1);
+
+      const taskId = `NV-${state.nextCode++}`;
+      state.tasks.unshift({
+        id: taskId,
+        title: dir.title,
+        deptId,
+        priority: dir.priority,
+        deadline: dir.deadline,
+        status: 'in_progress',
+        progress: 10,
+        resultNote: ''
+      });
+
+      addLog('Thư ký Minh Thư', `Phân bổ ${dir.id} thành ${taskId} cho ${dept.name} (${dept.lead}).`);
+      saveState();
+      render();
+      showToast(`Thư ký đã giao ${taskId} cho ${dept.name}.`, 'success');
+    }
+
+    function compileReport() {
+      const ready = state.tasks.filter(t => t.status === 'pending_compile');
+      if (ready.length === 0) return;
+
+      const repId = `BC-${state.nextCode++}`;
+      const now = new Date();
+      const createdAt = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${now.toTimeString().slice(0, 5)}`;
+
+      const items = ready.map(t => {
+        const d = getDept(t.deptId);
+        t.status = 'completed';
+        return {
+          deptName: d.name,
+          summary: `${t.title} — ${t.resultNote || 'Đã hoàn tất.'}`
+        };
+      });
+
+      state.reports.unshift({
+        id: repId,
+        title: `Báo cáo tổng hợp ${items.length} đầu việc hoàn thành`,
+        compiledBy: 'Minh Thư (Thư ký riêng)',
+        createdAt,
+        status: 'pending_director',
+        items,
+        directorNote: ''
+      });
+
+      addLog('Thư ký Minh Thư', `Tổng hợp ${items.length} kết quả thành Báo cáo ${repId} trình Giám đốc Ân.`);
+      saveState();
+      render();
+      showToast(`Đã lập Báo cáo ${repId} trình Giám đốc Ân.`, 'success');
+    }
+
+    function openRoomModal(roomId) {
+      const modal = document.getElementById('detail-modal');
+      const titleEl = document.getElementById('detail-modal-title');
+      const bodyEl = document.getElementById('detail-modal-body');
+
+      if (roomId === 'director') {
+        switchTab('reports');
+        return;
+      }
+      if (roomId === 'secretary') {
+        switchTab('secretary');
+        return;
+      }
+
+      const dept = getDept(roomId);
+      const deptTasks = state.tasks.filter(t => t.deptId === dept.id);
+
+      titleEl.textContent = `${dept.name} — Phụ trách: ${dept.lead}`;
+      bodyEl.innerHTML = `
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
+          <strong>Nhiệm vụ bộ phận:</strong> ${escapeHtml(dept.mission)} (Nhân sự: ${dept.staffCount} người)
+        </div>
+        <div class="space-y-3">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Danh sách công việc được Thư ký giao (${deptTasks.length})</h4>
+          ${deptTasks.length === 0 ? '<p class="text-slate-400 text-xs">Hiện chưa có nhiệm vụ nào.</p>' : deptTasks.map(t => `
+            <div class="p-3 rounded-lg border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs text-slate-500">${escapeHtml(t.id)}</span>
+                ${statusBadge(t.status)}
+              </div>
+              <div class="font-medium text-slate-900">${escapeHtml(t.title)}</div>
+              ${t.status === 'in_progress' ? `
+                <div class="pt-2 border-t border-slate-100 space-y-2">
+                  <input type="text" id="note-${escapeHtml(t.id)}" value="${escapeHtml(t.resultNote)}" placeholder="Nhập kết quả xử lý của bộ phận..." class="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300" />
+                  <div class="flex justify-end">
+                    <button data-complete-task="${escapeHtml(t.id)}" class="px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer">
+                      Hoàn tất & Gửi Thư ký tổng hợp
+                    </button>
+                  </div>
+                </div>
+              ` : `<p class="text-xs text-slate-600"><strong>Kết quả:</strong> ${escapeHtml(t.resultNote || 'Đã hoàn thành')}</p>`}
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openTaskModal(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      openRoomModal(t.deptId);
+    }
+
+    function closeModals() {
+      document.getElementById('directive-modal').classList.add('hidden');
+      document.getElementById('directive-modal').classList.remove('flex');
+      document.getElementById('detail-modal').classList.add('hidden');
+      document.getElementById('detail-modal').classList.remove('flex');
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      const defaultDate = new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0];
+      document.getElementById('modal-directive-deadline').value = defaultDate;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('quick-directive-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('quick-directive-input');
+        const priority = document.getElementById('quick-directive-priority').value;
+        const val = input.value.trim();
+        if (!val) return;
+        addDirective(val, priority, defaultDate);
+        input.value = '';
+      });
+
+      document.getElementById('btn-open-directive-modal').addEventListener('click', () => {
+        const m = document.getElementById('directive-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+
+      document.getElementById('btn-close-directive-modal').addEventListener('click', closeModals);
+      document.getElementById('btn-cancel-directive-modal').addEventListener('click', closeModals);
+      document.getElementById('btn-close-detail-modal').addEventListener('click', closeModals);
+
+      document.getElementById('modal-directive-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('modal-directive-title').value.trim();
+        const priority = document.getElementById('modal-directive-priority').value;
+        const deadline = document.getElementById('modal-directive-deadline').value;
+        if (!title) return;
+        addDirective(title, priority, deadline);
+        document.getElementById('modal-directive-title').value = '';
+        closeModals();
+      });
+
+      document.getElementById('btn-export-data').addEventListener('click', () => {
+        try {
+          const payload = JSON.stringify(state, null, 2);
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const today = new Date().toISOString().split('T')[0];
+          a.href = url;
+          a.download = `van-phong-an-dulieu-${today}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Đã xuất tệp dữ liệu (.json) để chuyển sang thiết bị khác.', 'success');
+        } catch (err) {
+          showToast('Không thể xuất dữ liệu.', 'warning');
+        }
+      });
+
+      document.getElementById('btn-import-data').addEventListener('click', () => {
+        document.getElementById('import-file-input').click();
+      });
+
+      document.getElementById('import-file-input').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.directives) || !Array.isArray(parsed.tasks)) {
+              showToast('Tệp dữ liệu không đúng định dạng Văn phòng Ân.', 'warning');
+              return;
+            }
+            state = parsed;
+            saveState();
+            render();
+            showToast('Đã nhập toàn bộ dữ liệu công việc thành công.', 'success');
+          } catch (err) {
+            showToast('Lỗi đọc tệp JSON. Vui lòng kiểm tra lại.', 'warning');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        state = getDefaultState();
+        saveState();
+        render();
+        showToast('Đã khôi phục dữ liệu mẫu văn phòng.', 'info');
+      });
+
+      document.getElementById('btn-compile-all-report').addEventListener('click', compileReport);
+
+      document.getElementById('filter-dept').addEventListener('change', renderTasksTable);
+      document.getElementById('filter-status').addEventListener('change', renderTasksTable);
+      document.getElementById('filter-search').addEventListener('input', renderTasksTable);
+
+      // Event delegation
+      document.body.addEventListener('click', e => {
+        const roomEl = e.target.closest('[data-select-room]');
+        if (roomEl) {
+          openRoomModal(roomEl.dataset.selectRoom);
+          return;
+        }
+
+        const assignBtn = e.target.closest('[data-assign-dir]');
+        if (assignBtn) {
+          const dirId = assignBtn.dataset.assignDir;
+          const select = document.querySelector(`[data-dir-dept="${dirId}"]`);
+          assignDirective(dirId, select ? select.value : 'ops');
+          return;
+        }
+
+        const openTaskBtn = e.target.closest('[data-open-task]');
+        if (openTaskBtn) {
+          openTaskModal(openTaskBtn.dataset.openTask);
+          return;
+        }
+
+        const gotoSecBtn = e.target.closest('[data-goto-secretary]');
+        if (gotoSecBtn) {
+          switchTab('secretary');
+          return;
+        }
+
+        const completeBtn = e.target.closest('[data-complete-task]');
+        if (completeBtn) {
+          const tId = completeBtn.dataset.completeTask;
+          const task = state.tasks.find(t => t.id === tId);
+          if (task) {
+            const noteInput = document.getElementById(`note-${tId}`);
+            task.resultNote = (noteInput && noteInput.value.trim()) || task.resultNote || 'Đã hoàn thành đúng tiến độ.';
+            task.status = 'pending_compile';
+            task.progress = 100;
+            const dept = getDept(task.deptId);
+            addLog(dept.name, `Hoàn thành ${task.id}, gửi kết quả về Thư ký Minh Thư tổng hợp.`);
+            saveState();
+            closeModals();
+            render();
+            showToast(`Đã gửi kết quả ${task.id} về Bàn Thư ký.`, 'success');
+          }
+          return;
+        }
+
+        const approveBtn = e.target.closest('[data-approve-report]');
+        if (approveBtn) {
+          const rep = state.reports.find(r => r.id === approveBtn.dataset.approveReport);
+          if (rep) {
+            rep.status = 'approved';
+            rep.directorNote = 'Đã duyệt. Lưu hồ sơ điều hành.';
+            addLog('Giám đốc Ân', `Phê duyệt Báo cáo ${rep.id}.`);
+            saveState();
+            render();
+            showToast(`Đã phê duyệt Báo cáo ${rep.id}.`, 'success');
+          }
+          return;
+        }
+
+        const rejectBtn = e.target.closest('[data-reject-report]');
+        if (rejectBtn) {
+          const rep = state.reports.find(r => r.id === rejectBtn.dataset.rejectReport);
+          if (rep) {
+            rep.status = 'rejected';
+            rep.directorNote = 'Yêu cầu Thư ký rà soát và bổ sung số liệu chi tiết hơn.';
+            addLog('Giám đốc Ân', `Yêu cầu Thư ký bổ sung Báo cáo ${rep.id}.`);
+            saveState();
+            render();
+            showToast(`Đã trả Báo cáo ${rep.id} về Thư ký.`, 'warning');
+          }
+        }
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>
