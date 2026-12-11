@@ -52,6 +52,10 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-open-sync-modal" title="Cài đặt tự động đồng bộ giữa các thiết bị" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition cursor-pointer">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="sync-label" class="hidden sm:inline">Đồng bộ: Cục bộ</span>
+        </button>
         <button id="btn-open-directive-modal" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
           <i data-lucide="send" class="w-4 h-4"></i>
           <span>Ban hành chỉ đạo</span>
@@ -410,11 +414,57 @@
     </div>
   </div>
 
+  <!-- Modal: Cài đặt Đồng bộ Đám mây -->
+  <div id="sync-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud" class="w-4 h-4 text-blue-400"></i>
+          <h3 class="text-sm font-semibold">Tự động Đồng bộ giữa các Thiết bị (GitHub Gist)</h3>
+        </div>
+        <button id="btn-close-sync-modal" class="text-slate-300 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
+          <div><strong>Cách bật đồng bộ 1 lần dùng mãi mãi:</strong></div>
+          <div>1. Trên GitHub, vào <strong>Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Tokens (classic)</strong>, tạo Token và tích chọn duy nhất quyền <strong>gist</strong>.</div>
+          <div>2. Dán Token vào ô dưới. Nếu là thiết bị đầu tiên, để trống <strong>Gist ID</strong> để hệ thống tự tạo kho lưu trữ riêng tư (Secret Gist).</div>
+          <div>3. Trên điện thoại hoặc máy khác, mở link web và nhập cùng <strong>Token</strong> và <strong>Gist ID</strong> để tự động đồng bộ liên tục.</div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">GitHub Personal Access Token (quyền gist)</label>
+          <input id="sync-token-input" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Gist ID (để trống nếu tạo mới lần đầu)</label>
+          <div class="flex gap-2">
+            <input id="sync-gist-input" type="text" placeholder="Tự động điền sau khi tạo mới..." class="flex-1 px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            <button type="button" id="btn-copy-gist-id" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Sao chép</button>
+          </div>
+        </div>
+        <div id="sync-status-detail" class="text-xs text-slate-500">Trạng thái: Đang lưu cục bộ trên trình duyệt này.</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btn-disconnect-sync" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium cursor-pointer hidden">Ngắt đồng bộ</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="btn-pull-sync-now" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer hidden">Kéo dữ liệu về ngay</button>
+            <button type="button" id="btn-connect-sync" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-medium cursor-pointer">Kết nối &amp; Đồng bộ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
     const STORAGE_KEY = 'an_executive_office_v1';
+    const SYNC_CFG_KEY = 'an_executive_office_sync_cfg_v1';
+    const GIST_FILENAME = 'van-phong-dieu-hanh-an-data.json';
+    let syncPushTimer = null;
+    let isSyncingNow = false;
 
     const DEPARTMENTS = [
       {
@@ -564,10 +614,174 @@
       return getDefaultState();
     }
 
-    function saveState() {
+    function getSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_CFG_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveSyncConfig(cfg) {
+      try {
+        if (cfg) localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg));
+        else localStorage.removeItem(SYNC_CFG_KEY);
+      } catch (e) {}
+    }
+
+    function updateSyncIndicator(status, labelText) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      const detail = document.getElementById('sync-status-detail');
+      if (!dot || !label) return;
+      const dotColors = {
+        local: 'bg-slate-400',
+        syncing: 'bg-blue-400 animate-pulse',
+        synced: 'bg-emerald-400',
+        error: 'bg-rose-500'
+      };
+      dot.className = `w-2 h-2 rounded-full ${dotColors[status] || dotColors.local}`;
+      label.textContent = labelText;
+      if (detail) detail.textContent = `Trạng thái: ${labelText}`;
+    }
+
+    function saveState(skipCloudPush = false) {
+      state.lastModified = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+      if (!skipCloudPush) {
+        scheduleCloudPush();
+      }
+    }
+
+    function scheduleCloudPush() {
+      const cfg = getSyncConfig();
+      if (!cfg || !cfg.token || !cfg.gistId) return;
+      if (syncPushTimer) clearTimeout(syncPushTimer);
+      updateSyncIndicator('syncing', 'Đang đồng bộ...');
+      syncPushTimer = setTimeout(() => {
+        pushToCloud(cfg);
+      }, 1000);
+    }
+
+    async function pushToCloud(cfg) {
+      if (!cfg || !cfg.token || !cfg.gistId || isSyncingNow) return;
+      isSyncingNow = true;
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${cfg.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            files: {
+              [GIST_FILENAME]: {
+                content: JSON.stringify(state, null, 2)
+              }
+            }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const nowTime = new Date().toTimeString().slice(0, 5);
+        updateSyncIndicator('synced', `Đã đồng bộ ${nowTime}`);
+      } catch (err) {
+        updateSyncIndicator('error', 'Lỗi đồng bộ');
+      } finally {
+        isSyncingNow = false;
+      }
+    }
+
+    async function pullFromCloud(cfg, silent = false) {
+      if (!cfg || !cfg.token || !cfg.gistId || isSyncingNow) return false;
+      isSyncingNow = true;
+      if (!silent) updateSyncIndicator('syncing', 'Đang tải dữ liệu...');
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+          headers: {
+            'Authorization': `Bearer ${cfg.token}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const fileObj = data.files && data.files[GIST_FILENAME];
+        if (fileObj && fileObj.content) {
+          const remoteState = JSON.parse(fileObj.content);
+          if (remoteState && Array.isArray(remoteState.directives) && Array.isArray(remoteState.tasks)) {
+            const remoteTs = remoteState.lastModified || 0;
+            const localTs = state.lastModified || 0;
+            if (!silent || remoteTs > localTs) {
+              state = remoteState;
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              } catch (e) {}
+              render();
+              if (!silent) showToast('Đã đồng bộ dữ liệu mới nhất từ đám mây.', 'success');
+            }
+          }
+        }
+        const nowTime = new Date().toTimeString().slice(0, 5);
+        updateSyncIndicator('synced', `Đã đồng bộ ${nowTime}`);
+        return true;
+      } catch (err) {
+        updateSyncIndicator('error', 'Lỗi đồng bộ');
+        if (!silent) showToast('Không thể kết nối GitHub Gist. Kiểm tra lại Token hoặc Gist ID.', 'warning');
+        return false;
+      } finally {
+        isSyncingNow = false;
+      }
+    }
+
+    async function createCloudGist(token) {
+      updateSyncIndicator('syncing', 'Đang tạo kho đồng bộ...');
+      const res = await fetch('https://api.github.com/gists', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          description: 'Dữ liệu Văn phòng Điều hành Riêng - Giám đốc Ân',
+          public: false,
+          files: {
+            [GIST_FILENAME]: {
+              content: JSON.stringify(state, null, 2)
+            }
+          }
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data.id;
+    }
+
+    function openSyncModal() {
+      const cfg = getSyncConfig();
+      const tokenEl = document.getElementById('sync-token-input');
+      const gistEl = document.getElementById('sync-gist-input');
+      const pullBtn = document.getElementById('btn-pull-sync-now');
+      const discBtn = document.getElementById('btn-disconnect-sync');
+
+      if (cfg) {
+        tokenEl.value = cfg.token || '';
+        gistEl.value = cfg.gistId || '';
+        pullBtn.classList.remove('hidden');
+        discBtn.classList.remove('hidden');
+      } else {
+        tokenEl.value = '';
+        gistEl.value = '';
+        pullBtn.classList.add('hidden');
+        discBtn.classList.add('hidden');
+      }
+      const m = document.getElementById('sync-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     }
 
     function showToast(message, type = 'info') {
@@ -1116,6 +1330,8 @@
       document.getElementById('directive-modal').classList.remove('flex');
       document.getElementById('detail-modal').classList.add('hidden');
       document.getElementById('detail-modal').classList.remove('flex');
+      document.getElementById('sync-modal').classList.add('hidden');
+      document.getElementById('sync-modal').classList.remove('flex');
     }
 
     // Event Listeners
@@ -1292,7 +1508,84 @@
         }
       });
 
+      document.getElementById('btn-open-sync-modal').addEventListener('click', openSyncModal);
+      document.getElementById('btn-close-sync-modal').addEventListener('click', closeModals);
+
+      document.getElementById('btn-copy-gist-id').addEventListener('click', () => {
+        const val = document.getElementById('sync-gist-input').value.trim();
+        if (!val) {
+          showToast('Chưa có Gist ID để sao chép.', 'warning');
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(() => showToast('Đã sao chép Gist ID.', 'success')).catch(() => {});
+        } else {
+          const inp = document.getElementById('sync-gist-input');
+          inp.select();
+          document.execCommand('copy');
+          showToast('Đã sao chép Gist ID.', 'success');
+        }
+      });
+
+      document.getElementById('btn-connect-sync').addEventListener('click', async () => {
+        const token = document.getElementById('sync-token-input').value.trim();
+        let gistId = document.getElementById('sync-gist-input').value.trim();
+        if (!token) {
+          showToast('Vui lòng nhập GitHub Token có quyền gist.', 'warning');
+          return;
+        }
+        try {
+          if (!gistId) {
+            gistId = await createCloudGist(token);
+            document.getElementById('sync-gist-input').value = gistId;
+            saveSyncConfig({ token, gistId });
+            const nowTime = new Date().toTimeString().slice(0, 5);
+            updateSyncIndicator('synced', `Đã đồng bộ ${nowTime}`);
+            document.getElementById('btn-pull-sync-now').classList.remove('hidden');
+            document.getElementById('btn-disconnect-sync').classList.remove('hidden');
+            showToast('Đã tạo kho đồng bộ riêng tư trên GitHub Gist.', 'success');
+          } else {
+            const cfg = { token, gistId };
+            saveSyncConfig(cfg);
+            const ok = await pullFromCloud(cfg, false);
+            if (ok) {
+              document.getElementById('btn-pull-sync-now').classList.remove('hidden');
+              document.getElementById('btn-disconnect-sync').classList.remove('hidden');
+              closeModals();
+            }
+          }
+        } catch (err) {
+          updateSyncIndicator('error', 'Lỗi kết nối');
+          showToast('Không thể kết nối GitHub. Kiểm tra lại Token có quyền gist.', 'warning');
+        }
+      });
+
+      document.getElementById('btn-pull-sync-now').addEventListener('click', async () => {
+        const cfg = getSyncConfig();
+        if (cfg) await pullFromCloud(cfg, false);
+      });
+
+      document.getElementById('btn-disconnect-sync').addEventListener('click', () => {
+        saveSyncConfig(null);
+        updateSyncIndicator('local', 'Đồng bộ: Cục bộ');
+        closeModals();
+        showToast('Đã ngắt kết nối đồng bộ đám mây.', 'info');
+      });
+
       render();
+
+      const initialSyncCfg = getSyncConfig();
+      if (initialSyncCfg && initialSyncCfg.token && initialSyncCfg.gistId) {
+        pullFromCloud(initialSyncCfg, true);
+        setInterval(() => {
+          const activeCfg = getSyncConfig();
+          if (activeCfg && activeCfg.token && activeCfg.gistId) {
+            pullFromCloud(activeCfg, true);
+          }
+        }, 20000);
+      } else {
+        updateSyncIndicator('local', 'Đồng bộ: Cục bộ');
+      }
     });
   </script>
 </body>
