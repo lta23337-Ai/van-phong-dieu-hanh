@@ -52,6 +52,10 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-open-ai-modal" title="Cấu hình AI Agent & Tự động hóa" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-indigo-900/80 hover:bg-indigo-800 border border-indigo-700 text-indigo-100 text-xs font-medium transition cursor-pointer">
+          <i data-lucide="bot" class="w-4 h-4 text-indigo-300"></i>
+          <span id="ai-mode-label" class="hidden sm:inline">AI Agent: Tự động</span>
+        </button>
         <button id="btn-open-sync-modal" title="Cài đặt tự động đồng bộ giữa các thiết bị" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition cursor-pointer">
           <span id="sync-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span id="sync-label" class="hidden sm:inline">Đồng bộ: Cục bộ</span>
@@ -178,9 +182,9 @@
             <option value="Khẩn cấp">Ưu tiên: Khẩn cấp</option>
             <option value="Bình thường">Ưu tiên: Bình thường</option>
           </select>
-          <button type="submit" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
-            <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
-            <span>Giao Thư ký xử lý</span>
+          <button type="submit" class="px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
+            <i data-lucide="bot" class="w-4 h-4"></i>
+            <span>Giao Thư ký AI chạy</span>
           </button>
         </form>
       </div>
@@ -414,43 +418,86 @@
     </div>
   </div>
 
-  <!-- Modal: Cài đặt Đồng bộ Đám mây -->
+  <!-- Modal: Cài đặt Đồng bộ Google Sheets -->
   <div id="sync-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+    <div class="bg-white rounded-xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
-          <i data-lucide="cloud" class="w-4 h-4 text-blue-400"></i>
-          <h3 class="text-sm font-semibold">Tự động Đồng bộ giữa các Thiết bị (GitHub Gist)</h3>
+          <i data-lucide="sheet" class="w-4 h-4 text-emerald-400"></i>
+          <h3 class="text-sm font-semibold">Tự động Đồng bộ qua Google Sheets</h3>
         </div>
         <button id="btn-close-sync-modal" class="text-slate-300 hover:text-white cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="p-5 space-y-4 text-sm">
-        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
-          <div><strong>Cách bật đồng bộ 1 lần dùng mãi mãi:</strong></div>
-          <div>1. Trên GitHub, vào <strong>Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Tokens (classic)</strong>, tạo Token và tích chọn duy nhất quyền <strong>gist</strong>.</div>
-          <div>2. Dán Token vào ô dưới. Nếu là thiết bị đầu tiên, để trống <strong>Gist ID</strong> để hệ thống tự tạo kho lưu trữ riêng tư (Secret Gist).</div>
-          <div>3. Trên điện thoại hoặc máy khác, mở link web và nhập cùng <strong>Token</strong> và <strong>Gist ID</strong> để tự động đồng bộ liên tục.</div>
+      <div class="p-5 space-y-4 text-sm overflow-y-auto custom-scrollbar">
+        <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1.5">
+          <div><strong>Cài đặt 1 lần trên Google Sheets của Ân:</strong></div>
+          <div>1. Tạo 1 tệp Google Sheets mới, vào menu <strong>Tiện ích mở rộng (Extensions) &rarr; Apps Script</strong>.</div>
+          <div>2. Xóa mã mặc định, bấm nút <strong>Sao chép mã Apps Script</strong> bên dưới và dán vào, rồi bấm Lưu.</div>
+          <div>3. Bấm <strong>Triển khai (Deploy) &rarr; Tùy chọn triển khai mới (New deployment)</strong> &rarr; Chọn loại <strong>Ứng dụng web (Web app)</strong> &rarr; Người có quyền truy cập: <strong>Bất kỳ ai (Anyone)</strong> &rarr; Bấm Triển khai và cấp quyền.</div>
+          <div>4. Sao chép đường link <strong>URL ứng dụng web</strong> dán vào ô bên dưới trên cả máy tính và điện thoại.</div>
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">GitHub Personal Access Token (quyền gist)</label>
-          <input id="sync-token-input" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-blue-600" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Gist ID (để trống nếu tạo mới lần đầu)</label>
-          <div class="flex gap-2">
-            <input id="sync-gist-input" type="text" placeholder="Tự động điền sau khi tạo mới..." class="flex-1 px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-blue-600" />
-            <button type="button" id="btn-copy-gist-id" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Sao chép</button>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-slate-700">Mã Google Apps Script (dán vào Extensions &rarr; Apps Script)</label>
+            <button type="button" id="btn-copy-apps-script" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium cursor-pointer">Sao chép mã Apps Script</button>
           </div>
+          <pre id="apps-script-code" class="p-3 rounded-lg bg-slate-900 text-slate-200 text-[11px] font-mono overflow-x-auto max-h-36 custom-scrollbar select-all"></pre>
         </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">URL Ứng dụng web (Google Apps Script Web App URL)</label>
+          <input id="sync-sheet-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+
         <div id="sync-status-detail" class="text-xs text-slate-500">Trạng thái: Đang lưu cục bộ trên trình duyệt này.</div>
+
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <button type="button" id="btn-disconnect-sync" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium cursor-pointer hidden">Ngắt đồng bộ</button>
           <div class="flex items-center gap-2 ml-auto">
-            <button type="button" id="btn-pull-sync-now" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer hidden">Kéo dữ liệu về ngay</button>
-            <button type="button" id="btn-connect-sync" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-medium cursor-pointer">Kết nối &amp; Đồng bộ</button>
+            <button type="button" id="btn-pull-sync-now" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer hidden">Tải dữ liệu từ Sheet về</button>
+            <button type="button" id="btn-connect-sync" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium cursor-pointer">Kết nối &amp; Đồng bộ</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cấu hình AI Agent -->
+  <div id="ai-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="bot" class="w-4 h-4 text-indigo-400"></i>
+          <h3 class="text-sm font-semibold">Cấu hình Văn phòng AI &amp; Tự động hóa</h3>
+        </div>
+        <button id="btn-close-ai-modal" class="text-slate-300 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <div class="p-3 rounded-lg bg-indigo-50 border border-indigo-100 text-xs text-indigo-900 space-y-1">
+          <div><strong>Cơ chế hoạt động của Đội ngũ AI Agent:</strong></div>
+          <div>- Thư ký AI (Minh Thư) tự động phân tích chỉ đạo và tách việc cho đúng Agent phòng ban.</div>
+          <div>- Các Agent phòng ban tự động lập bản nháp kết quả, sau đó Thư ký AI tổng hợp trình Ân phê duyệt.</div>
+          <div>- Mọi tác vụ gửi email hoặc sửa tệp chính thức đều chờ Giám đốc Ân xác nhận.</div>
+        </div>
+        <label class="flex items-center justify-between p-3 rounded-lg border border-slate-200 cursor-pointer">
+          <div>
+            <div class="text-xs font-semibold text-slate-900">Tự động chạy luồng AI khi giao chỉ đạo</div>
+            <div class="text-[11px] text-slate-500">Tự phân bổ xuống Agent phòng ban, làm nháp và trình báo cáo</div>
+          </div>
+          <input id="ai-auto-toggle" type="checkbox" checked class="w-4 h-4 accent-indigo-600 cursor-pointer" />
+        </label>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key (tùy chọn, dùng model thật trên trình duyệt)</label>
+          <input id="ai-api-key-input" type="password" placeholder="AIzaSy... (để trống nếu dùng chế độ AI nội bộ)" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+          <p class="text-[11px] text-slate-500 mt-1">Key được lưu cục bộ trên trình duyệt của Ân. Nếu để trống, văn phòng vẫn tự động hóa bằng bộ quy tắc thông minh nội bộ.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btn-save-ai-cfg" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-medium cursor-pointer">Lưu cấu hình AI</button>
         </div>
       </div>
     </div>
@@ -461,16 +508,51 @@
 
   <script>
     const STORAGE_KEY = 'an_executive_office_v1';
-    const SYNC_CFG_KEY = 'an_executive_office_sync_cfg_v1';
-    const GIST_FILENAME = 'van-phong-dieu-hanh-an-data.json';
+    const SYNC_CFG_KEY = 'an_executive_office_sheet_sync_v1';
+    const AI_CFG_KEY = 'an_executive_office_ai_cfg_v1';
     let syncPushTimer = null;
     let isSyncingNow = false;
+
+    const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('SyncData');
+  var raw = sheet ? sheet.getRange('A1').getValue() : '';
+  return ContentService.createTextOutput(raw || '{}').setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var raw = e.postData && e.postData.contents ? e.postData.contents : '{}';
+  var data = JSON.parse(raw);
+
+  var syncSheet = ss.getSheetByName('SyncData') || ss.insertSheet('SyncData');
+  syncSheet.getRange('A1').setValue(raw);
+
+  var taskSheet = ss.getSheetByName('NhiemVu') || ss.insertSheet('NhiemVu');
+  taskSheet.clearContents();
+  taskSheet.appendRow(['Mã', 'Nội dung', 'Bộ phận', 'Ưu tiên', 'Hạn chót', 'Trạng thái', 'Kết quả']);
+  (data.directives || []).forEach(function(d) {
+    taskSheet.appendRow([d.id, d.title, 'Chờ Thư ký phân bổ', d.priority, d.deadline, 'Chờ Thư ký', '']);
+  });
+  (data.tasks || []).forEach(function(t) {
+    taskSheet.appendRow([t.id, t.title, t.deptId, t.priority, t.deadline, t.status, t.resultNote || '']);
+  });
+
+  var repSheet = ss.getSheetByName('BaoCao') || ss.insertSheet('BaoCao');
+  repSheet.clearContents();
+  repSheet.appendRow(['Mã BC', 'Tiêu đề', 'Người trình', 'Ngày tạo', 'Trạng thái duyệt', 'Ý kiến Giám đốc']);
+  (data.reports || []).forEach(function(r) {
+    repSheet.appendRow([r.id, r.title, r.compiledBy, r.createdAt, r.status, r.directorNote || '']);
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}`;
 
     const DEPARTMENTS = [
       {
         id: 'ops',
         name: 'Điều hành nhiệm vụ & Tiến độ',
-        lead: 'Hoàng Nam',
+        lead: 'Agent Hoàng Nam',
         staffCount: 3,
         mission: 'Lập kế hoạch, phân rã đầu việc, theo dõi hạn chót và cảnh báo chậm trễ.',
         icon: 'compass',
@@ -480,7 +562,7 @@
       {
         id: 'hr',
         name: 'Quản lý Nhân sự',
-        lead: 'Thu Hà',
+        lead: 'Agent Thu Hà',
         staffCount: 2,
         mission: 'Điều phối nhân sự nội bộ, theo dõi hiệu suất và đánh giá hoàn thành.',
         icon: 'users',
@@ -490,7 +572,7 @@
       {
         id: 'inventory',
         name: 'Quản lý Vật chất & Kho',
-        lead: 'Quốc Bảo',
+        lead: 'Agent Quốc Bảo',
         staffCount: 4,
         mission: 'Kiểm soát xuất nhập tồn, theo dõi vật tư, tài sản và định mức kho.',
         icon: 'package',
@@ -500,7 +582,7 @@
       {
         id: 'finance',
         name: 'Tài chính - Kế toán',
-        lead: 'Lan Anh',
+        lead: 'Agent Lan Anh',
         staffCount: 2,
         mission: 'Theo dõi thu chi, dự toán ngân sách, công nợ và báo cáo tài chính.',
         icon: 'landmark',
@@ -658,124 +740,88 @@
 
     function scheduleCloudPush() {
       const cfg = getSyncConfig();
-      if (!cfg || !cfg.token || !cfg.gistId) return;
+      if (!cfg || !cfg.sheetUrl) return;
       if (syncPushTimer) clearTimeout(syncPushTimer);
-      updateSyncIndicator('syncing', 'Đang đồng bộ...');
+      updateSyncIndicator('syncing', 'Đang đồng bộ Sheet...');
       syncPushTimer = setTimeout(() => {
         pushToCloud(cfg);
       }, 1000);
     }
 
     async function pushToCloud(cfg) {
-      if (!cfg || !cfg.token || !cfg.gistId || isSyncingNow) return;
+      if (!cfg || !cfg.sheetUrl || isSyncingNow) return false;
       isSyncingNow = true;
       try {
-        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
-          method: 'PATCH',
-          headers: {
-            'Authorization': `Bearer ${cfg.token}`,
-            'Accept': 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            files: {
-              [GIST_FILENAME]: {
-                content: JSON.stringify(state, null, 2)
-              }
-            }
-          })
+        const res = await fetch(cfg.sheetUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(state)
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const nowTime = new Date().toTimeString().slice(0, 5);
-        updateSyncIndicator('synced', `Đã đồng bộ ${nowTime}`);
-      } catch (err) {
-        updateSyncIndicator('error', 'Lỗi đồng bộ');
-      } finally {
-        isSyncingNow = false;
-      }
-    }
-
-    async function pullFromCloud(cfg, silent = false) {
-      if (!cfg || !cfg.token || !cfg.gistId || isSyncingNow) return false;
-      isSyncingNow = true;
-      if (!silent) updateSyncIndicator('syncing', 'Đang tải dữ liệu...');
-      try {
-        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
-          headers: {
-            'Authorization': `Bearer ${cfg.token}`,
-            'Accept': 'application/vnd.github+json'
-          },
-          cache: 'no-store'
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const fileObj = data.files && data.files[GIST_FILENAME];
-        if (fileObj && fileObj.content) {
-          const remoteState = JSON.parse(fileObj.content);
-          if (remoteState && Array.isArray(remoteState.directives) && Array.isArray(remoteState.tasks)) {
-            const remoteTs = remoteState.lastModified || 0;
-            const localTs = state.lastModified || 0;
-            if (!silent || remoteTs > localTs) {
-              state = remoteState;
-              try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              } catch (e) {}
-              render();
-              if (!silent) showToast('Đã đồng bộ dữ liệu mới nhất từ đám mây.', 'success');
-            }
-          }
-        }
-        const nowTime = new Date().toTimeString().slice(0, 5);
-        updateSyncIndicator('synced', `Đã đồng bộ ${nowTime}`);
+        updateSyncIndicator('synced', `Đã đồng bộ Sheet ${nowTime}`);
         return true;
       } catch (err) {
-        updateSyncIndicator('error', 'Lỗi đồng bộ');
-        if (!silent) showToast('Không thể kết nối GitHub Gist. Kiểm tra lại Token hoặc Gist ID.', 'warning');
+        updateSyncIndicator('error', 'Lỗi đồng bộ Sheet');
         return false;
       } finally {
         isSyncingNow = false;
       }
     }
 
-    async function createCloudGist(token) {
-      updateSyncIndicator('syncing', 'Đang tạo kho đồng bộ...');
-      const res = await fetch('https://api.github.com/gists', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          description: 'Dữ liệu Văn phòng Điều hành Riêng - Giám đốc Ân',
-          public: false,
-          files: {
-            [GIST_FILENAME]: {
-              content: JSON.stringify(state, null, 2)
-            }
+    async function pullFromCloud(cfg, silent = false) {
+      if (!cfg || !cfg.sheetUrl || isSyncingNow) return false;
+      isSyncingNow = true;
+      if (!silent) updateSyncIndicator('syncing', 'Đang tải từ Sheet...');
+      try {
+        const sep = cfg.sheetUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${cfg.sheetUrl}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remoteState = await res.json();
+        if (remoteState && Array.isArray(remoteState.directives) && Array.isArray(remoteState.tasks)) {
+          const remoteTs = remoteState.lastModified || 0;
+          const localTs = state.lastModified || 0;
+          if (!silent || remoteTs > localTs) {
+            state = remoteState;
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+            render();
+            if (!silent) showToast('Đã tải dữ liệu mới nhất từ Google Sheets.', 'success');
           }
-        })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      return data.id;
+        } else if (!silent) {
+          // Sheet chưa có dữ liệu -> đẩy bản hiện tại lên
+          isSyncingNow = false;
+          await pushToCloud(cfg);
+          showToast('Đã khởi tạo dữ liệu lên Google Sheets thành công.', 'success');
+          return true;
+        }
+        const nowTime = new Date().toTimeString().slice(0, 5);
+        updateSyncIndicator('synced', `Đã đồng bộ Sheet ${nowTime}`);
+        return true;
+      } catch (err) {
+        updateSyncIndicator('error', 'Lỗi đồng bộ Sheet');
+        if (!silent) showToast('Không thể kết nối Google Sheets. Kiểm tra lại URL Web App.', 'warning');
+        return false;
+      } finally {
+        isSyncingNow = false;
+      }
     }
 
     function openSyncModal() {
       const cfg = getSyncConfig();
-      const tokenEl = document.getElementById('sync-token-input');
-      const gistEl = document.getElementById('sync-gist-input');
+      const urlEl = document.getElementById('sync-sheet-url-input');
+      const codeEl = document.getElementById('apps-script-code');
       const pullBtn = document.getElementById('btn-pull-sync-now');
       const discBtn = document.getElementById('btn-disconnect-sync');
 
-      if (cfg) {
-        tokenEl.value = cfg.token || '';
-        gistEl.value = cfg.gistId || '';
+      if (codeEl) codeEl.textContent = APPS_SCRIPT_TEMPLATE;
+      if (cfg && cfg.sheetUrl) {
+        urlEl.value = cfg.sheetUrl;
         pullBtn.classList.remove('hidden');
         discBtn.classList.remove('hidden');
       } else {
-        tokenEl.value = '';
-        gistEl.value = '';
+        urlEl.value = '';
         pullBtn.classList.add('hidden');
         discBtn.classList.add('hidden');
       }
@@ -856,7 +902,6 @@
     }
 
     function render() {
-      // Tabs UI
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const isActive = btn.dataset.tab === state.activeTab;
         btn.className = `tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
@@ -870,7 +915,6 @@
         view.classList.toggle('hidden', view.id !== `view-${state.activeTab}`);
       });
 
-      // Counts
       const secPending = state.directives.length;
       const secCompile = state.tasks.filter(t => t.status === 'pending_compile').length;
       const inProgress = state.tasks.filter(t => t.status === 'in_progress').length;
@@ -1190,7 +1234,147 @@
       }
     }
 
-    // Actions
+    // AI Agent Engine
+    function getAiConfig() {
+      try {
+        const raw = localStorage.getItem(AI_CFG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { autoRun: true, apiKey: '' };
+    }
+
+    function saveAiConfig(cfg) {
+      try {
+        localStorage.setItem(AI_CFG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+      const labelEl = document.getElementById('ai-mode-label');
+      if (labelEl) {
+        if (!cfg.autoRun) labelEl.textContent = 'AI Agent: Thủ công';
+        else labelEl.textContent = cfg.apiKey ? 'AI Agent: Gemini Live' : 'AI Agent: Tự động';
+      }
+    }
+
+    function detectDepartmentsSmart(text) {
+      const lower = text.toLowerCase();
+      const matched = [];
+      if (lower.includes('kho') || lower.includes('vật tư') || lower.includes('tồn') || lower.includes('tài sản') || lower.includes('hàng') || lower.includes('thiết bị')) matched.push('inventory');
+      if (lower.includes('tiền') || lower.includes('chi phí') || lower.includes('ngân sách') || lower.includes('thanh toán') || lower.includes('công nợ') || lower.includes('thu chi') || lower.includes('dự toán') || lower.includes('tài chính')) matched.push('finance');
+      if (lower.includes('nhân sự') || lower.includes('nhân viên') || lower.includes('tuyển') || lower.includes('lương') || lower.includes('hiệu suất') || lower.includes('ca') || lower.includes('chấm công')) matched.push('hr');
+      if (lower.includes('kế hoạch') || lower.includes('tiến độ') || lower.includes('quy trình') || lower.includes('dự án') || matched.length === 0) matched.push('ops');
+      return [...new Set(matched)];
+    }
+
+    function buildSmartDraft(deptId, title) {
+      const drafts = {
+        inventory: `[Bản nháp Agent Quốc Bảo] Đã lập danh mục kiểm kê kho & đối chiếu định mức cho yêu cầu "${title}". Đề xuất kiểm đếm thực tế tại kho trước khi chốt phiếu nhập/xuất chính thức.`,
+        finance: `[Bản nháp Agent Lan Anh] Đã dự thảo bảng dự toán chi phí & rà soát công nợ liên quan đến "${title}". Chờ Giám đốc Ân xác nhận hạn mức trước khi ghi sổ hoặc gửi đối tác.`,
+        hr: `[Bản nháp Agent Thu Hà] Đã lên phương án phân bổ nhân sự & lịch thực hiện cho "${title}". Chờ Giám đốc Ân duyệt trước khi gửi thông báo chính thức đến nhân viên.`,
+        ops: `[Bản nháp Agent Hoàng Nam] Đã phân rã đầu việc, mốc thời gian và tiêu chí hoàn thành cho "${title}". Đang sẵn sàng triển khai sau khi Giám đốc phê duyệt.`
+      };
+      return drafts[deptId] || drafts.ops;
+    }
+
+    async function callGeminiAgent(apiKey, promptText) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+      const data = await res.json();
+      const rawText = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+      return JSON.parse(rawText);
+    }
+
+    async function runAiPipelineForDirective(dirId) {
+      const dirIdx = state.directives.findIndex(d => d.id === dirId);
+      if (dirIdx === -1) return;
+      const dir = state.directives[dirIdx];
+      const aiCfg = getAiConfig();
+
+      showToast(`Thư ký AI Minh Thư đang phân tích chỉ đạo ${dir.id}...`, 'info');
+      addLog('Thư ký AI Minh Thư', `Tiếp nhận ${dir.id} và phân tích phân bổ xuống các Agent bộ phận.`);
+      render();
+
+      let assignments = [];
+      if (aiCfg.apiKey) {
+        try {
+          const prompt = `Bạn là Thư ký AI Minh Thư trong Văn phòng AI của Giám đốc Ân.
+Chỉ đạo từ Giám đốc Ân: "${dir.title}" (Ưu tiên: ${dir.priority}, Hạn: ${dir.deadline}).
+Có 4 bộ phận Agent:
+- "ops": Điều hành nhiệm vụ & Tiến độ (Hoàng Nam)
+- "hr": Quản lý Nhân sự (Thu Hà)
+- "inventory": Quản lý Vật chất & Kho (Quốc Bảo)
+- "finance": Tài chính - Kế toán (Lan Anh)
+
+Hãy tách chỉ đạo thành 1 đến 3 đầu việc cho đúng bộ phận liên quan, và viết sẵn bản nháp kết quả chuyên nghiệp (ngắn gọn, không emoji, lưu ý chờ Giám đốc xác nhận trước khi gửi email/sửa tệp chính thức).
+Trả về JSON đúng cấu trúc:
+{"items": [{"deptId": "ops|hr|inventory|finance", "subTaskTitle": "...", "draftResult": "..."}]}`;
+          const parsed = await callGeminiAgent(aiCfg.apiKey, prompt);
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+            assignments = parsed.items;
+          }
+        } catch (err) {
+          showToast('Gemini API không phản hồi, chuyển sang Agent nội bộ.', 'warning');
+        }
+      }
+
+      if (assignments.length === 0) {
+        const depts = detectDepartmentsSmart(dir.title);
+        assignments = depts.map(deptId => ({
+          deptId,
+          subTaskTitle: dir.title,
+          draftResult: buildSmartDraft(deptId, dir.title)
+        }));
+      }
+
+      const currentIdx = state.directives.findIndex(d => d.id === dirId);
+      if (currentIdx !== -1) state.directives.splice(currentIdx, 1);
+
+      const reportItems = [];
+      assignments.forEach(item => {
+        const dept = getDept(item.deptId);
+        const taskId = `NV-${state.nextCode++}`;
+        state.tasks.unshift({
+          id: taskId,
+          title: item.subTaskTitle || dir.title,
+          deptId: dept.id,
+          priority: dir.priority,
+          deadline: dir.deadline,
+          status: 'completed',
+          progress: 100,
+          resultNote: item.draftResult || buildSmartDraft(dept.id, dir.title)
+        });
+        addLog(`${dept.lead}`, `Tự động xử lý nháp ${taskId} và gửi Thư ký AI.`);
+        reportItems.push({
+          deptName: `${dept.name} (${dept.lead})`,
+          summary: `${item.subTaskTitle || dir.title} — ${item.draftResult}`
+        });
+      });
+
+      const repId = `BC-${state.nextCode++}`;
+      const now = new Date();
+      const createdAt = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${now.toTimeString().slice(0, 5)}`;
+      state.reports.unshift({
+        id: repId,
+        title: `[AI Tổng hợp] ${dir.title}`,
+        compiledBy: 'Thư ký AI Minh Thư',
+        createdAt,
+        status: 'pending_director',
+        items: reportItems,
+        directorNote: ''
+      });
+
+      addLog('Thư ký AI Minh Thư', `Đã tổng hợp thành Báo cáo ${repId} trình Giám đốc Ân phê duyệt.`);
+      saveState();
+      render();
+      showToast(`Hoàn tất luồng AI! Báo cáo ${repId} đang chờ Giám đốc Ân duyệt.`, 'success');
+    }
+
     function addDirective(title, priority, deadline) {
       const id = `DIR-${state.nextCode++}`;
       const now = new Date();
@@ -1208,7 +1392,12 @@
       addLog('Giám đốc Ân', `Ban hành chỉ đạo ${id}, chuyển qua Thư ký Minh Thư.`);
       saveState();
       render();
-      showToast(`Đã gửi chỉ đạo ${id} đến Bàn Thư ký riêng.`, 'success');
+      const aiCfg = getAiConfig();
+      if (aiCfg.autoRun) {
+        runAiPipelineForDirective(id);
+      } else {
+        showToast(`Đã gửi chỉ đạo ${id} đến Bàn Thư ký riêng.`, 'success');
+      }
     }
 
     function assignDirective(dirId, deptId) {
@@ -1332,6 +1521,8 @@
       document.getElementById('detail-modal').classList.remove('flex');
       document.getElementById('sync-modal').classList.add('hidden');
       document.getElementById('sync-modal').classList.remove('flex');
+      document.getElementById('ai-modal').classList.add('hidden');
+      document.getElementById('ai-modal').classList.remove('flex');
     }
 
     // Event Listeners
@@ -1508,55 +1699,53 @@
         }
       });
 
+      document.getElementById('btn-open-ai-modal').addEventListener('click', () => {
+        const cfg = getAiConfig();
+        document.getElementById('ai-auto-toggle').checked = cfg.autoRun !== false;
+        document.getElementById('ai-api-key-input').value = cfg.apiKey || '';
+        const m = document.getElementById('ai-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+
+      document.getElementById('btn-close-ai-modal').addEventListener('click', closeModals);
+
+      document.getElementById('btn-save-ai-cfg').addEventListener('click', () => {
+        const autoRun = document.getElementById('ai-auto-toggle').checked;
+        const apiKey = document.getElementById('ai-api-key-input').value.trim();
+        saveAiConfig({ autoRun, apiKey });
+        closeModals();
+        showToast('Đã lưu cấu hình Văn phòng AI.', 'success');
+      });
+
+      saveAiConfig(getAiConfig());
+
       document.getElementById('btn-open-sync-modal').addEventListener('click', openSyncModal);
       document.getElementById('btn-close-sync-modal').addEventListener('click', closeModals);
 
-      document.getElementById('btn-copy-gist-id').addEventListener('click', () => {
-        const val = document.getElementById('sync-gist-input').value.trim();
-        if (!val) {
-          showToast('Chưa có Gist ID để sao chép.', 'warning');
-          return;
-        }
+      document.getElementById('btn-copy-apps-script').addEventListener('click', () => {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(val).then(() => showToast('Đã sao chép Gist ID.', 'success')).catch(() => {});
+          navigator.clipboard.writeText(APPS_SCRIPT_TEMPLATE)
+            .then(() => showToast('Đã sao chép mã Apps Script.', 'success'))
+            .catch(() => showToast('Hãy bôi đen vùng mã để sao chép.', 'warning'));
         } else {
-          const inp = document.getElementById('sync-gist-input');
-          inp.select();
-          document.execCommand('copy');
-          showToast('Đã sao chép Gist ID.', 'success');
+          showToast('Hãy bôi đen vùng mã để sao chép.', 'info');
         }
       });
 
       document.getElementById('btn-connect-sync').addEventListener('click', async () => {
-        const token = document.getElementById('sync-token-input').value.trim();
-        let gistId = document.getElementById('sync-gist-input').value.trim();
-        if (!token) {
-          showToast('Vui lòng nhập GitHub Token có quyền gist.', 'warning');
+        const sheetUrl = document.getElementById('sync-sheet-url-input').value.trim();
+        if (!sheetUrl || !sheetUrl.startsWith('https://script.google.com/')) {
+          showToast('Vui lòng dán đúng URL Web App của Google Apps Script.', 'warning');
           return;
         }
-        try {
-          if (!gistId) {
-            gistId = await createCloudGist(token);
-            document.getElementById('sync-gist-input').value = gistId;
-            saveSyncConfig({ token, gistId });
-            const nowTime = new Date().toTimeString().slice(0, 5);
-            updateSyncIndicator('synced', `Đã đồng bộ ${nowTime}`);
-            document.getElementById('btn-pull-sync-now').classList.remove('hidden');
-            document.getElementById('btn-disconnect-sync').classList.remove('hidden');
-            showToast('Đã tạo kho đồng bộ riêng tư trên GitHub Gist.', 'success');
-          } else {
-            const cfg = { token, gistId };
-            saveSyncConfig(cfg);
-            const ok = await pullFromCloud(cfg, false);
-            if (ok) {
-              document.getElementById('btn-pull-sync-now').classList.remove('hidden');
-              document.getElementById('btn-disconnect-sync').classList.remove('hidden');
-              closeModals();
-            }
-          }
-        } catch (err) {
-          updateSyncIndicator('error', 'Lỗi kết nối');
-          showToast('Không thể kết nối GitHub. Kiểm tra lại Token có quyền gist.', 'warning');
+        const cfg = { sheetUrl };
+        saveSyncConfig(cfg);
+        const ok = await pullFromCloud(cfg, false);
+        if (ok) {
+          document.getElementById('btn-pull-sync-now').classList.remove('hidden');
+          document.getElementById('btn-disconnect-sync').classList.remove('hidden');
+          closeModals();
         }
       });
 
@@ -1569,17 +1758,17 @@
         saveSyncConfig(null);
         updateSyncIndicator('local', 'Đồng bộ: Cục bộ');
         closeModals();
-        showToast('Đã ngắt kết nối đồng bộ đám mây.', 'info');
+        showToast('Đã ngắt kết nối Google Sheets.', 'info');
       });
 
       render();
 
       const initialSyncCfg = getSyncConfig();
-      if (initialSyncCfg && initialSyncCfg.token && initialSyncCfg.gistId) {
+      if (initialSyncCfg && initialSyncCfg.sheetUrl) {
         pullFromCloud(initialSyncCfg, true);
         setInterval(() => {
           const activeCfg = getSyncConfig();
-          if (activeCfg && activeCfg.token && activeCfg.gistId) {
+          if (activeCfg && activeCfg.sheetUrl) {
             pullFromCloud(activeCfg, true);
           }
         }, 20000);
